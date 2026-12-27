@@ -1,0 +1,23 @@
+name: Build APK Fix
+on: [push, workflow_dispatch]
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: unzip -o suara-akses-bridge.zip
+      - run: |
+          sed -i 's/>, density: Float)/>, private val density: Float)/' suara-akses-bridge/app/src/main/java/id/suarakes/bridge/VoiceAccessService.kt
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - run: gradle :app:assembleDebug --no-daemon
+        working-directory: suara-akses-bridge
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk-suara-akses
+          path: suara-akses-bridge/app/build/outputs/apk/debug/app-debug.apk
